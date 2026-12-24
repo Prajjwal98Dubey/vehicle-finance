@@ -4,6 +4,31 @@ let db
 let active
 let photo
 let thumbnails = []
+const viewKey = 'vehicle-finance:last-view'
+
+function rememberView(results) {
+  const view = {id:active || null, results}
+  // Keep refreshes in different tabs independent.
+  history.replaceState({...history.state, vehicleView:view}, '')
+  try {
+    localStorage.setItem(viewKey, JSON.stringify(view))
+  } catch {
+    storageWarning()
+  }
+}
+
+function restoreView() {
+  let view = history.state?.vehicleView
+  if (!view) {
+    try {
+      view = JSON.parse(localStorage.getItem(viewKey))
+    } catch {
+      storageWarning()
+    }
+  }
+  const item = vehicles.get(view?.id)
+  if (item) selectVehicle(item, view.results)
+}
 
 function storageWarning() {
   $('warning').hidden = false
@@ -52,6 +77,7 @@ function loadGarage() {
         for (const item of saved.result) vehicles.set(item.id, item)
         for (const plan of settings.result) plans.set(plan.id, plan)
         ready()
+        restoreView()
       }
     }
   } catch {
@@ -81,7 +107,7 @@ function savePlan() {
   }
 }
 
-function selectVehicle(item) {
+function selectVehicle(item, results = true) {
   active = item?.id
   photo = item?.photo
   price = undefined
@@ -95,7 +121,8 @@ function selectVehicle(item) {
     $('price').value = item.price
     formatAmount($('price'))
     $('tag').value = item.tag
-    explore()
+    if (results) explore()
+    else show(false)
   } else show(false)
 }
 

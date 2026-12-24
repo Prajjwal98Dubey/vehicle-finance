@@ -69,6 +69,7 @@ function setting(id,label,min,max,step,value){
  if(id==='down')$(id).type='text'
 }
 function show(results){
+ rememberView(results)
  $('entry').hidden=results
  $('garage').hidden=results
  $('jump').hidden=results || !vehicles.size
