@@ -67,6 +67,41 @@ function setting(id,label,min,max,step,value){
  $('controls').insertAdjacentHTML('beforeend','<label class="setting">'+label+'<input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>'+'<input type="range" aria-label="'+label+'" id="'+id+'Range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">')
  $(id).inputMode=step===1?'numeric':'decimal'
  if(id==='down')$(id).type='text'
+ enableSlideOnly($(id+'Range'))
+}
+
+function enableSlideOnly(range){
+ // Keep the native range for keyboard and assistive technology.
+ const track=document.createElement('div')
+ track.className='slider'
+ range.before(track)
+ track.append(range)
+ let drag
+ track.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0 || drag)return
+  e.preventDefault()
+  range.focus({preventScroll:true})
+  track.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,value:range.valueAsNumber}
+ }
+ track.onpointermove=e=>{
+  if(e.pointerId!==drag?.id)return
+  const dx=e.clientX-drag.x
+  if(!drag.started){
+   if(Math.abs(dx)<6 || Math.abs(dx)<=Math.abs(e.clientY-drag.y))return
+   drag.started=true
+  }
+  // Use displacement so starting away from the thumb never jumps the value.
+  const travel=Math.max(1,range.clientWidth-16)
+  const before=range.value
+  range.value=drag.value+dx/travel*(range.max-range.min)
+  if(before!==range.value)range.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ track.onlostpointercapture=track.onpointercancel=track.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return
+  if(range.valueAsNumber!==drag.value)range.dispatchEvent(new Event('change',{bubbles:true}))
+  drag=null
+ }
 }
 function show(results){
  rememberView(results)
