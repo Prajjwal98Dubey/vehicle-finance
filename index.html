@@ -1,0 +1,60 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vehicle Finance | Vehicle planner</title>
+<link rel="icon" type="image/svg+xml" href="vehicle-logo.svg"><link rel="stylesheet" href="style.css">
+<header><strong><img src="vehicle-logo.svg" width="40" height="40" alt=""> Vehicle Finance</strong><div class="progress"><i></i><i></i><span id="step">Step 1 of 2</span></div></header>
+<main>
+<p id="warning" role="alert" hidden></p>
+<a id="jump" href="#garage" hidden>Saved vehicles</a>
+<section id="entry">
+<aside class="poster">
+<div class="badge"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 17V10l3-6h12l3 6v7H3Zm0-7h18M6 13h3m6 0h3M5 17v3m14-3v3"/></svg>Vehicle planner</div>
+<h1>Plan your<br>next ride<span>.</span></h1>
+<svg class="scene" viewBox="0 0 500 440" aria-hidden="true">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ff4766"/><stop offset="1" stop-color="#ffac80"/></linearGradient>
+<path id="pine" d="M0 -95 -15 -51 -8 -54 -22 -25 -14 -28 -29 2H29L14 -28 22 -25 8 -54 15 -51Z"/>
+</defs>
+<circle cx="360" cy="108" r="74" fill="url(#sun)"/>
+<path fill="white" opacity=".8" d="M380 105q8-12 25-10q19-34 48-6q22-2 29 16ZM30 105q8-13 27-12q20-34 48-4q23-2 35 16Z"/>
+<path fill="#ffad9e" d="M0 146 95 116 142 145 224 74 301 140 352 119 402 144 500 95V440H0"/>
+<path fill="#ee7988" d="m224 74 12 50 53 56 13-39zM0 146l95-30-24 53zM352 119l-13 31 63-6z"/>
+<path fill="#fff7ed" d="m150 138 74-64 54 46-40-17 11 20-27-23-20 23 6-16z"/>
+<path fill="#d85c7c" d="M0 109 141 177 185 155 279 202 418 132 500 163V440H0"/>
+<path fill="#aa486d" d="M0 181 130 161 247 221 315 195 360 207 500 137V440H0"/>
+<path fill="#76395f" d="M0 177Q151 217 245 252Q350 237 500 176V440H0"/>
+<g id="trees" fill="#482747"></g>
+<path fill="#482747" d="M0 204Q161 254 275 265Q353 257 500 212V440H0"/>
+<path fill="#301f39" d="M0 278Q240 377 500 275V440H0"/>
+<path fill="#ffdcc8" d="M275 265C109 293 450 296 60 440H360C551 285 132 296 275 265"/>
+<path stroke="#de806e" stroke-width="4" stroke-dasharray="20 14" fill="none" d="M210 440C470 301 172 296 266 270"/>
+</svg></aside>
+<form id="details">
+<div class="actions"><h2 tabindex="-1" id="heading">Vehicle details</h2><button type="button" class="link" id="new" hidden>+ Add another</button></div>
+<p>Exploring financing saves this vehicle and its photo in this browser.</p>
+<label>Vehicle name<span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v-6l3-6h12l3 6v6H3Zm0-6h18M6 14h2m8 0h2M5 17v2m14-2v2"/></svg><input id="vehicle" required maxlength="60" pattern=".*\S.*" placeholder="Royal Enfield Himalayan 450"></span></label>
+<label>Total price (₹)<span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12M6 8h12M8 4c8 0 8 9 0 9H6l9 8"/></svg><input id="price" inputmode="decimal" type="number" required min="1" max="1000000000" step="0.01" placeholder="350000"></span></label>
+<label>Vehicle tag <span>(optional)</span><span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9l9 9-8 8-10-10Z"/><circle cx="8" cy="8" r="1.3"/></svg><input id="tag" maxlength="32" list="tags" placeholder="Choose or type a tag"></span></label>
+<datalist id="tags"><option>Motorcycle</option><option>Car</option><option>Scooter</option><option>Electric</option></datalist>
+<label>Vehicle photo <span>(optional)</span><span class="upload"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg><span id="filename">Upload photo</span><input id="photo" type="file" accept="image/*" aria-label="Vehicle photo (optional)"></span></label>
+<button id="submit">Save &amp; explore financing <b>→</b></button>
+</form></section>
+<section id="garage" tabindex="-1">
+<h2>Saved vehicles</h2>
+<p id="empty">Your vehicles will appear here when you explore financing.</p>
+<ul id="list"></ul>
+</section>
+<section id="results" hidden>
+<div class="actions"><button id="edit">← &nbsp; Edit vehicle</button><button class="link" id="home">All vehicles</button></div>
+<div class="identity"><img hidden id="preview" alt="Vehicle"><div><small id="category"></small><h2 tabindex="-1" id="nameOut"></h2></div></div>
+<div class="mobile-emi">Monthly EMI <strong id="liveEmi"></strong></div><div class="grid"><article><h3>Loan settings</h3><div id="controls"></div></article>
+<article class="estimate" aria-live="polite"><small>Monthly EMI</small><h1 id="emi"></h1><div id="summary"></div></article></div>
+<article><h3>Compare loan terms</h3><table><thead><tr><th>Months</th><th>EMI</th><th>Interest</th></tr></thead><tbody id="terms"></tbody></table>
+<p>Estimates use a fixed annual rate divided by 12 and monthly payments on the remaining balance. Fees are paid upfront. Include only costs outside the cash price. Lender rounding and fees may vary.</p></article>
+</section></main>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="finance.js"></script><script src="app.js"></script><script src="garage.js"></script></html>
+
+
+
+
