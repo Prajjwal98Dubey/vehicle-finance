@@ -75,7 +75,7 @@ function saveVehicle() {
 function savePlan() {
   if (!$('controls').querySelector(':invalid')) {
     const plan = {id:active, price}
-    for (const key of ['down','months','rate','fees']) plan[key] = $(key).valueAsNumber
+    for (const key of ['down','months','rate']) plan[key] = $(key).valueAsNumber
     plans.set(active, plan)
     write('plans', active, plan)
   }

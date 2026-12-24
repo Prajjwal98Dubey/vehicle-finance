@@ -35,8 +35,8 @@ $('photo').onchange=async()=>{
  }
 }
 let price,url
-function setting(id,label,min,max,step,value,slider=true){
- $('controls').insertAdjacentHTML('beforeend','<label class="setting">'+label+'<input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>'+(slider?'<input type="range" aria-label="'+label+'" id="'+id+'Range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">':''))
+function setting(id,label,min,max,step,value){
+ $('controls').insertAdjacentHTML('beforeend','<label class="setting">'+label+'<input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>'+'<input type="range" aria-label="'+label+'" id="'+id+'Range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">')
  $(id).inputMode=step===1?'numeric':'decimal'
 }
 function show(results){
@@ -81,10 +81,9 @@ function explore(){
  setting('down','Down payment (₹)',0,price,.01,(price*.2).toFixed(2))
  setting('months','Term (months)',1,120,1,36)
  setting('rate','Annual interest (%)',0,60,.01,9)
- setting('fees','Upfront fees (₹)',0,1000000000,.01,0,false)
  const plan=plans.get(active)
  if(plan?.price===price){
-  for(const key of ['down','months','rate','fees']){
+  for(const key of ['down','months','rate']){
    $(key).value=plan[key]
    if($(key+'Range'))$(key+'Range').value=plan[key]
   }
@@ -101,19 +100,19 @@ $('controls').oninput=({target:t})=>{
  savePlan()
 }
 function update(){
- const fields=['down','months','rate','fees'].map($)
+ const fields=['down','months','rate'].map($)
  if(fields.some(f=>!f.validity.valid)){
  $('liveEmi').textContent=$('emi').textContent='—'
  $('summary').textContent='Check the highlighted amount or term. '+fields.find(f=>!f.validity.valid).validationMessage
  $('terms').replaceChildren()
  return
  }
- const [d,m,r,f]=fields.map(t=>t.valueAsNumber)
- const q=quote(price,d,m,r,f)
+ const [d,m,r]=fields.map(t=>t.valueAsNumber)
+ const q=quote(price,d,m,r)
  $('liveEmi').textContent=$('emi').textContent=money(q.emi)
- $('summary').innerHTML=[['Cash price',price],['Loan amount',q.principal],['Due upfront incl. charges',d+f],['Total EMIs',q.emi*m],['Total interest',q.interest],['Total cost',q.total]].map(([k,v])=>'<div class="row">'+k+'<strong>'+money(v)+'</strong></div>').join('')
+ $('summary').innerHTML=[['Cash price',price],['Loan amount',q.principal],['Down payment',d],['Total EMIs',q.emi*m],['Total interest',q.interest],['Total cost',q.total]].map(([k,v])=>'<div class="row">'+k+'<strong>'+money(v)+'</strong></div>').join('')
  $('terms').innerHTML=[...new Set([12,24,36,48,60,m])].sort((a,b)=>a-b).map(n=>{
- const a=quote(price,d,n,r,f)
+ const a=quote(price,d,n,r)
  return '<tr><td>'+n+(n===m?' ✓':'')+'</td><td>'+money(a.emi)+'</td><td>'+money(a.interest)+'</td></tr>'
  }).join('')
 }

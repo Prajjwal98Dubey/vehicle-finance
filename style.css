@@ -64,8 +64,8 @@ b { font-size:22px; font-weight:400 }
 #edit:hover { background:var(--color-hairline-soft) }
 .identity { flex-direction:column; text-align:center; margin:24px 0 32px; gap:18px }
 .identity img {
-  width:min(100%,720px); height:clamp(240px,40vh,420px);
-  object-fit:contain; background:#f7f7f7; border-radius:20px
+  width:100%; height:clamp(320px,42vw,520px);
+  object-fit:cover; object-position:center; border-radius:20px
 }
 .identity div { max-width:100%; overflow-wrap:anywhere }
 #toast:not(:empty) {
