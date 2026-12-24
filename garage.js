@@ -62,7 +62,7 @@ function loadGarage() {
 function saveVehicle() {
   active ??= crypto.randomUUID()
   const item = {
-    id:active, name:$('vehicle').value.trim(), price:$('price').valueAsNumber,
+    id:active, name:$('vehicle').value.trim(), price:numericValue($('price')),
     tag:$('tag').value.trim(), photo, modified:Date.now()
   }
   vehicles.set(active, item)
@@ -75,7 +75,7 @@ function saveVehicle() {
 function savePlan() {
   if (!$('controls').querySelector(':invalid')) {
     const plan = {id:active, price}
-    for (const key of ['down','months','rate']) plan[key] = $(key).valueAsNumber
+    for (const key of ['down','months','rate']) plan[key] = numericValue($(key))
     plans.set(active, plan)
     write('plans', active, plan)
   }
@@ -86,12 +86,14 @@ function selectVehicle(item) {
   photo = item?.photo
   price = undefined
   $('details').reset()
+  $('price').setCustomValidity('')
   $('filename').textContent = photo?.name || 'Upload photo'
   $('new').hidden = !item
   $('heading').textContent = item ? 'Edit vehicle' : 'Vehicle details'
   if (item) {
     $('vehicle').value = item.name
     $('price').value = item.price
+    formatAmount($('price'))
     $('tag').value = item.tag
     explore()
   } else show(false)

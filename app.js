@@ -35,9 +35,38 @@ $('photo').onchange=async()=>{
  }
 }
 let price,url
+const isAmount=field=>field.id==='price'||field.id==='down'
+function numericValue(field){
+ return isAmount(field) ? Number(field.value.replaceAll(',','')) : field.valueAsNumber
+}
+function formatAmount(field){
+ const raw=field.value.replaceAll(',','')
+ const minimum=field.id==='price'?1:0
+ const maximum=field.id==='price'?1000000000:price
+ field.setCustomValidity('')
+ if(!raw && !field.value)return
+ if(!/^(?:\d+\.?\d*|\.\d+)$/.test(raw) || (raw.split('.')[1]?.length||0)>2){
+  field.setCustomValidity('Enter a rupee amount with at most two decimal places.')
+  return
+ }
+ if(Number(raw)<minimum || Number(raw)>maximum){
+  field.setCustomValidity('Enter an amount from '+money(minimum)+' to '+money(maximum)+'.')
+ }
+ const offset=field.value.slice(0,field.selectionStart).replaceAll(',','').length
+ const [whole,fraction]=raw.split('.')
+ const grouped=whole.replace(/\B(?=(?:\d{2})*\d{3}$)/g,',')
+ const formatted=grouped+(fraction===undefined?'':'.'+fraction)
+ if(formatted===field.value)return
+ field.value=formatted
+ let caret=0
+ for(let count=0;count<offset;caret++)if(formatted[caret]!==',')count++
+ field.setSelectionRange(caret,caret)
+}
+$('price').oninput=()=>formatAmount($('price'))
 function setting(id,label,min,max,step,value){
  $('controls').insertAdjacentHTML('beforeend','<label class="setting">'+label+'<input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>'+'<input type="range" aria-label="'+label+'" id="'+id+'Range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">')
  $(id).inputMode=step===1?'numeric':'decimal'
+ if(id==='down')$(id).type='text'
 }
 function show(results){
  $('entry').hidden=results
@@ -74,7 +103,7 @@ function explore(){
  url=photo ? URL.createObjectURL(photo) : null
  $('preview').hidden=false
  displayVehicleImage($('preview'),url,$('nameOut').textContent)
- const next=$('price').valueAsNumber
+ const next=numericValue($('price'))
  if(price!==next){
  price=next
  $('controls').replaceChildren()
@@ -89,13 +118,16 @@ function explore(){
   }
  }
  }
+ formatAmount($('down'))
  update()
  show(true)
 }
 $('controls').oninput=({target:t})=>{
  const id=t.id.replace('Range','')
- if(t.type==='range')$(id).value=t.value
- else if($(id+'Range')&&t.validity.valid)$(id+'Range').value=t.value
+ const field=$(id)
+ if(t.type==='range')field.value=t.value
+ if(isAmount(field))formatAmount(field)
+ if(t===field&&field.validity.valid)$(id+'Range').value=numericValue(field)
  update()
  savePlan()
 }
@@ -107,7 +139,7 @@ function update(){
  $('terms').replaceChildren()
  return
  }
- const [d,m,r]=fields.map(t=>t.valueAsNumber)
+ const [d,m,r]=fields.map(numericValue)
  const q=quote(price,d,m,r)
  $('liveEmi').textContent=$('emi').textContent=money(q.emi)
  $('summary').innerHTML=[['Cash price',price],['Loan amount',q.principal],['Down payment',d],['Total EMIs',q.emi*m],['Total interest',q.interest],['Total cost',q.total]].map(([k,v])=>'<div class="row">'+k+'<strong>'+money(v)+'</strong></div>').join('')
@@ -120,6 +152,7 @@ function update(){
 function moveCaretToEnd(field){
  const end=field.value.length
  if(!end)return
+ if(isAmount(field))return field.setSelectionRange(end,end)
  // Number inputs only support selection ranges while temporarily in text mode.
  field.type='text'
  field.setSelectionRange(end,end)
@@ -127,10 +160,10 @@ function moveCaretToEnd(field){
 }
 let firstPress
 document.addEventListener('pointerdown',({target})=>{
- firstPress=target.type==='number' && target!==document.activeElement ? target : null
+ firstPress=(target.type==='number'||isAmount(target)) && target!==document.activeElement ? target : null
 })
 document.addEventListener('keyup',({key,target})=>{
- if(key==='Tab' && target.type==='number')moveCaretToEnd(target)
+ if(key==='Tab' && (target.type==='number'||isAmount(target)))moveCaretToEnd(target)
 })
 document.addEventListener('click',({target})=>{
  if(target===firstPress && target===document.activeElement)moveCaretToEnd(target)
